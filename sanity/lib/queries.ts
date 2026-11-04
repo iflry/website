@@ -224,29 +224,46 @@ export const eventsByProgrammeQuery = defineQuery(`
 `)
 
 export const peopleQuery = defineQuery(`
-  *[_type == "role" && dateTime($date) >= dateTime(start + 'T00:00:00Z') && (dateTime($date) < dateTime(end + 'T00:00:00Z') || !defined(end))] {
+  *[_type == "role" && defined(position) && dateTime($date) >= dateTime(start + 'T00:00:00Z') && (dateTime($date) < dateTime(end + 'T00:00:00Z') || !defined(end))] {
     _id,
-    type,
     email,
     title,
-    bureauRole,
-    officeRole,
+    "positionId": position->_id,
+    "positionTitle": coalesce(position->title[_key == $language][0].value, position->title[_key == "en"][0].value),
+    "positionOrder": position->sortOrder,
+    "sectionKey": position->section->key,
+    "sectionTitle": coalesce(position->section->title[_key == $language][0].value, position->section->title[_key == "en"][0].value),
+    "sectionOrder": position->section->sortOrder,
     "organization": organization->name,
     "name": person->name,
     "picture": person->picture.asset->url,
     "biography": person->biography,
-    "buddyRegions": buddyRegions[]->{ _id, name, sortOrder }
+    "buddyRegions": buddyRegions[]->{ _id, name, sortOrder },
+    focus,
+    regionalResponsibility,
+    responsibilities
+  }
+`)
+
+// Positions that should always render a "Vacant" tile even when unfilled.
+export const alwaysShowPositionsQuery = defineQuery(`
+  *[_type == "position" && alwaysShow == true] {
+    "positionId": _id,
+    "positionTitle": coalesce(title[_key == $language][0].value, title[_key == "en"][0].value),
+    "positionOrder": sortOrder,
+    "sectionKey": section->key,
+    "sectionTitle": coalesce(section->title[_key == $language][0].value, section->title[_key == "en"][0].value),
+    "sectionOrder": section->sortOrder
   }
 `)
 
 export const peopleArchiveQuery = defineQuery(`
-  *[_type == "role" && defined(end) && dateTime(end + 'T00:00:00Z') < dateTime($currentDate)] | order(end desc) {
+  *[_type == "role" && defined(position) && defined(end) && dateTime(end + 'T00:00:00Z') < dateTime($currentDate)] | order(end desc) {
     _id,
-    type,
     email,
     title,
-    bureauRole,
-    officeRole,
+    "positionTitle": coalesce(position->title[_key == $language][0].value, position->title[_key == "en"][0].value),
+    "sectionKey": position->section->key,
     "organization": organization->name,
     "name": person->name,
     "picture": person->picture.asset->url,

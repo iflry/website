@@ -117,9 +117,22 @@ export type Role = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  type?: "bureau-member" | "ombudsperson" | "advisory-council" | "regional-representative" | "office" | "individual-member" | "honorary-member";
-  bureauRole?: "president" | "secretary-general" | "treasurer" | "vice-president";
-  officeRole?: "executive-director" | "intern" | "project-manager";
+  position?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "position";
+  };
+  person?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "person";
+  };
+  title?: string;
+  email?: string;
+  start?: string;
+  end?: string;
   organization?: {
     _ref: string;
     _type: "reference";
@@ -133,16 +146,41 @@ export type Role = {
     _key: string;
     [internalGroqTypeReferenceTo]?: "bureauRegion";
   }>;
-  person?: {
+  focus?: string;
+  regionalResponsibility?: string;
+  responsibilities?: Array<string>;
+};
+
+export type Position = {
+  _id: string;
+  _type: "position";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: Array<{
+    _key: string;
+  } & InternationalizedArrayStringValue>;
+  section?: {
     _ref: string;
     _type: "reference";
     _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "person";
+    [internalGroqTypeReferenceTo]?: "roleSection";
   };
-  title?: string;
-  email?: string;
-  start?: string;
-  end?: string;
+  sortOrder?: number;
+  alwaysShow?: boolean;
+};
+
+export type RoleSection = {
+  _id: string;
+  _type: "roleSection";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: Array<{
+    _key: string;
+  } & InternationalizedArrayStringValue>;
+  key?: "bureau" | "regional-representative" | "office" | "ombudsperson" | "honorary-member" | "advisory-council" | "individual-member";
+  sortOrder?: number;
 };
 
 export type RegionalNetwork = {
@@ -893,7 +931,7 @@ export type SanityAssetSourceData = {
   url?: string;
 };
 
-export type AllSanitySchemaTypes = NavigationItem | BureauRegion | DonationItem | CoreDocument | Trainer | Role | RegionalNetwork | Partner | Configuration | InternationalizedArrayStringValue | InternationalizedArrayString | TranslationMetadata | InternationalizedArrayReferenceValue | KnowledgeArticle | Vacancy | ProgrammePage | Page | Event | Programme | Post | Person | MemberOrganisation | InternationalizedArrayReference | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
+export type AllSanitySchemaTypes = NavigationItem | BureauRegion | DonationItem | CoreDocument | Trainer | Role | Position | RoleSection | RegionalNetwork | Partner | Configuration | InternationalizedArrayStringValue | InternationalizedArrayString | TranslationMetadata | InternationalizedArrayReferenceValue | KnowledgeArticle | Vacancy | ProgrammePage | Page | Event | Programme | Post | Person | MemberOrganisation | InternationalizedArrayReference | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: ./sanity/lib/queries.ts
 // Variable: settingsQuery
@@ -1402,14 +1440,17 @@ export type EventsByProgrammeQueryResult = Array<{
   }> | null;
 }>;
 // Variable: peopleQuery
-// Query: *[_type == "role" && dateTime($date) >= dateTime(start + 'T00:00:00Z') && (dateTime($date) < dateTime(end + 'T00:00:00Z') || !defined(end))] {    _id,    type,    email,    title,    bureauRole,    officeRole,    "organization": organization->name,    "name": person->name,    "picture": person->picture.asset->url,    "biography": person->biography,    "buddyRegions": buddyRegions[]->{ _id, name, sortOrder }  }
+// Query: *[_type == "role" && defined(position) && dateTime($date) >= dateTime(start + 'T00:00:00Z') && (dateTime($date) < dateTime(end + 'T00:00:00Z') || !defined(end))] {    _id,    email,    title,    "positionId": position->_id,    "positionTitle": coalesce(position->title[_key == $language][0].value, position->title[_key == "en"][0].value),    "positionOrder": position->sortOrder,    "sectionKey": position->section->key,    "sectionTitle": coalesce(position->section->title[_key == $language][0].value, position->section->title[_key == "en"][0].value),    "sectionOrder": position->section->sortOrder,    "organization": organization->name,    "name": person->name,    "picture": person->picture.asset->url,    "biography": person->biography,    "buddyRegions": buddyRegions[]->{ _id, name, sortOrder },    focus,    regionalResponsibility,    responsibilities  }
 export type PeopleQueryResult = Array<{
   _id: string;
-  type: "advisory-council" | "bureau-member" | "honorary-member" | "individual-member" | "office" | "ombudsperson" | "regional-representative" | null;
   email: string | null;
   title: string | null;
-  bureauRole: "president" | "secretary-general" | "treasurer" | "vice-president" | null;
-  officeRole: "executive-director" | "intern" | "project-manager" | null;
+  positionId: string | null;
+  positionTitle: string | null;
+  positionOrder: number | null;
+  sectionKey: "advisory-council" | "bureau" | "honorary-member" | "individual-member" | "office" | "ombudsperson" | "regional-representative" | null;
+  sectionTitle: string | null;
+  sectionOrder: number | null;
   organization: string | null;
   name: string | null;
   picture: string | null;
@@ -1419,16 +1460,28 @@ export type PeopleQueryResult = Array<{
     name: string | null;
     sortOrder: number | null;
   }> | null;
+  focus: string | null;
+  regionalResponsibility: string | null;
+  responsibilities: Array<string> | null;
+}>;
+// Variable: alwaysShowPositionsQuery
+// Query: *[_type == "position" && alwaysShow == true] {    "positionId": _id,    "positionTitle": coalesce(title[_key == $language][0].value, title[_key == "en"][0].value),    "positionOrder": sortOrder,    "sectionKey": section->key,    "sectionTitle": coalesce(section->title[_key == $language][0].value, section->title[_key == "en"][0].value),    "sectionOrder": section->sortOrder  }
+export type AlwaysShowPositionsQueryResult = Array<{
+  positionId: string;
+  positionTitle: string | null;
+  positionOrder: number | null;
+  sectionKey: "advisory-council" | "bureau" | "honorary-member" | "individual-member" | "office" | "ombudsperson" | "regional-representative" | null;
+  sectionTitle: string | null;
+  sectionOrder: number | null;
 }>;
 // Variable: peopleArchiveQuery
-// Query: *[_type == "role" && defined(end) && dateTime(end + 'T00:00:00Z') < dateTime($currentDate)] | order(end desc) {    _id,    type,    email,    title,    bureauRole,    officeRole,    "organization": organization->name,    "name": person->name,    "picture": person->picture.asset->url,    start,    end  }
+// Query: *[_type == "role" && defined(position) && defined(end) && dateTime(end + 'T00:00:00Z') < dateTime($currentDate)] | order(end desc) {    _id,    email,    title,    "positionTitle": coalesce(position->title[_key == $language][0].value, position->title[_key == "en"][0].value),    "sectionKey": position->section->key,    "organization": organization->name,    "name": person->name,    "picture": person->picture.asset->url,    start,    end  }
 export type PeopleArchiveQueryResult = Array<{
   _id: string;
-  type: "advisory-council" | "bureau-member" | "honorary-member" | "individual-member" | "office" | "ombudsperson" | "regional-representative" | null;
   email: string | null;
   title: string | null;
-  bureauRole: "president" | "secretary-general" | "treasurer" | "vice-president" | null;
-  officeRole: "executive-director" | "intern" | "project-manager" | null;
+  positionTitle: string | null;
+  sectionKey: "advisory-council" | "bureau" | "honorary-member" | "individual-member" | "office" | "ombudsperson" | "regional-representative" | null;
   organization: string | null;
   name: string | null;
   picture: string | null;
@@ -2147,8 +2200,9 @@ declare module "@sanity/client" {
     "\n  *[_type == \"programme\"] {\n    _id,\n    email,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"managers\": managers[]->{\n      _id,\n      \"name\": coalesce(name, \"Untitled\"),\n      \"picture\": picture.asset->url\n    },\n    \"page\": *[_type == \"programmePage\" && programme._ref == ^._id && language == $language][0] {\n      \"slug\": slug.current,\n      description\n    }\n  }\n": ProgrammesQueryResult;
     "\n  *[_type == \"programmePage\" && slug.current == $slug && language == $language][0] {\n    _id,\n    \"slug\": slug.current,\n    description,\n    \"programme\": programme->{\n      _id,\n      \"title\": coalesce(title, \"Untitled\"),\n      email,\n      \"managers\": managers[]->{\n        _id,\n        \"name\": coalesce(name, \"Untitled\"),\n        picture,\n        biography\n      }\n    }\n  }\n": ProgrammePageQueryResult;
     "\n  *[_type == \"event\" && programme._ref == $programmeId && language == $language] | order(start desc) {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    type,\n    location,\n    start,\n    end,\n    \"image\": image.asset->url,\n    description\n  }\n": EventsByProgrammeQueryResult;
-    "\n  *[_type == \"role\" && dateTime($date) >= dateTime(start + 'T00:00:00Z') && (dateTime($date) < dateTime(end + 'T00:00:00Z') || !defined(end))] {\n    _id,\n    type,\n    email,\n    title,\n    bureauRole,\n    officeRole,\n    \"organization\": organization->name,\n    \"name\": person->name,\n    \"picture\": person->picture.asset->url,\n    \"biography\": person->biography,\n    \"buddyRegions\": buddyRegions[]->{ _id, name, sortOrder }\n  }\n": PeopleQueryResult;
-    "\n  *[_type == \"role\" && defined(end) && dateTime(end + 'T00:00:00Z') < dateTime($currentDate)] | order(end desc) {\n    _id,\n    type,\n    email,\n    title,\n    bureauRole,\n    officeRole,\n    \"organization\": organization->name,\n    \"name\": person->name,\n    \"picture\": person->picture.asset->url,\n    start,\n    end\n  }\n": PeopleArchiveQueryResult;
+    "\n  *[_type == \"role\" && defined(position) && dateTime($date) >= dateTime(start + 'T00:00:00Z') && (dateTime($date) < dateTime(end + 'T00:00:00Z') || !defined(end))] {\n    _id,\n    email,\n    title,\n    \"positionId\": position->_id,\n    \"positionTitle\": coalesce(position->title[_key == $language][0].value, position->title[_key == \"en\"][0].value),\n    \"positionOrder\": position->sortOrder,\n    \"sectionKey\": position->section->key,\n    \"sectionTitle\": coalesce(position->section->title[_key == $language][0].value, position->section->title[_key == \"en\"][0].value),\n    \"sectionOrder\": position->section->sortOrder,\n    \"organization\": organization->name,\n    \"name\": person->name,\n    \"picture\": person->picture.asset->url,\n    \"biography\": person->biography,\n    \"buddyRegions\": buddyRegions[]->{ _id, name, sortOrder },\n    focus,\n    regionalResponsibility,\n    responsibilities\n  }\n": PeopleQueryResult;
+    "\n  *[_type == \"position\" && alwaysShow == true] {\n    \"positionId\": _id,\n    \"positionTitle\": coalesce(title[_key == $language][0].value, title[_key == \"en\"][0].value),\n    \"positionOrder\": sortOrder,\n    \"sectionKey\": section->key,\n    \"sectionTitle\": coalesce(section->title[_key == $language][0].value, section->title[_key == \"en\"][0].value),\n    \"sectionOrder\": section->sortOrder\n  }\n": AlwaysShowPositionsQueryResult;
+    "\n  *[_type == \"role\" && defined(position) && defined(end) && dateTime(end + 'T00:00:00Z') < dateTime($currentDate)] | order(end desc) {\n    _id,\n    email,\n    title,\n    \"positionTitle\": coalesce(position->title[_key == $language][0].value, position->title[_key == \"en\"][0].value),\n    \"sectionKey\": position->section->key,\n    \"organization\": organization->name,\n    \"name\": person->name,\n    \"picture\": person->picture.asset->url,\n    start,\n    end\n  }\n": PeopleArchiveQueryResult;
     "\n  *[_type == \"event\" && language == $language] | order(start desc) {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    type,\n    location,\n    start,\n    end,\n    \"image\": image.asset->url,\n    description,\n    \"contactPerson\": {\n      \"person\": contactPerson.person->{\n        _id,\n        \"name\": coalesce(name, \"Untitled\"),\n        \"picture\": picture.asset->url\n      },\n      \"email\": contactPerson.email\n    },\n    \"trainers\": trainers[]->{\n      _id,\n      email,\n      expertises,\n      languages,\n      \"person\": person->{\n        _id,\n        \"name\": coalesce(name, \"Untitled\"),\n        \"picture\": picture.asset->url,\n        biography\n      }\n    }\n  }\n": EventsQueryResult;
     "\n  *[_type == \"event\" && language == $language && dateTime(start) >= dateTime($currentDate)] | order(start asc) [$offset...$limit] {\n    \n  _id,\n  \"title\": coalesce(title, \"Untitled\"),\n  \"slug\": slug.current,\n  type,\n  location,\n  start,\n  end,\n  \"image\": image.asset->url,\n  description,\n  \"contactPerson\": {\n    \"person\": contactPerson.person->{\n      _id,\n      \"name\": coalesce(name, \"Untitled\"),\n      \"picture\": picture.asset->url\n    },\n    \"email\": contactPerson.email\n  },\n  registrationLink,\n  registrationDeadline,\n  \"attachments\": attachments[]{ \"title\": coalesce(title, \"Document\"), \"url\": asset->url },\n  \"trainers\": trainers[]->{\n    _id,\n    email,\n    expertises,\n    languages,\n    \"person\": person->{\n      _id,\n      \"name\": coalesce(name, \"Untitled\"),\n      \"picture\": picture.asset->url,\n      biography\n    }\n  }\n\n  }\n": UpcomingEventsQueryResult;
     "\n  count(*[_type == \"event\" && language == $language && dateTime(start) >= dateTime($currentDate)])\n": UpcomingEventsCountQueryResult;

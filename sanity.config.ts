@@ -25,6 +25,8 @@ import event from '@/sanity/schemas/documents/event';
 import programme from './sanity/schemas/documents/programme';
 import programmePage from './sanity/schemas/documents/programmePage';
 import role from './sanity/schemas/documents/role';
+import roleSection from './sanity/schemas/documents/roleSection';
+import position from './sanity/schemas/documents/position';
 import page from './sanity/schemas/documents/page';
 import memberOrganisation from './sanity/schemas/documents/memberOrganisation';
 import regionalNetwork from './sanity/schemas/documents/regionalNetwork';
@@ -44,7 +46,7 @@ const LANGUAGES = [
 
 const SINGLETON_SCHEMA_TYPES = [configuration]
 const LOCALIZED_SCHEMA_TYPES = [post, event, page, programmePage, vacancy, knowledgeArticle]
-const DEFAULT_SCHEMA_TYPES = [person, partner, programme, memberOrganisation, regionalNetwork, role, trainer, coreDocument, donationItem, bureauRegion]
+const DEFAULT_SCHEMA_TYPES = [person, partner, programme, memberOrganisation, regionalNetwork, role, roleSection, position, trainer, coreDocument, donationItem, bureauRegion]
 const OBJECT_SCHEMA_TYPES = [navigationItem]
 
 const structure: StructureResolver = (S) => {
