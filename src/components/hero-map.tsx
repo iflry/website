@@ -36,6 +36,9 @@ interface TooltipState {
 
 const EMPTY_LAND: FeatureCollection = { type: "FeatureCollection", features: [] };
 
+const MAP_WIDTH = 800;
+const MAP_HEIGHT = 400;
+
 /**
  * Merge every country polygon into a single land silhouette so the map shows
  * no political borders. Merging on shared topology arcs leaves no seams.
@@ -133,11 +136,16 @@ export default function HeroMap({ members, locale }: HeroMapProps) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col" onMouseMove={moveTooltip}>
       <ComposableMap
+        // A 2:1 canvas matches the wide hero slot far better than the 4:3
+        // default, so the map renders larger. Scale and centre were derived by
+        // fitting the Equal Earth projection to the land outline (Alaska to New
+        // Zealand, Cape Horn to Greenland) with 14px padding; every member city
+        // lands inside x 180..728, y 55..343.
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
         projectionConfig={{
-          // Shifted east and slightly zoomed out so New Zealand (Wellington
-          // projects to x≈774 of 800) is not clipped at the right edge.
-          scale: 175,
-          center: [12, 20],
+          scale: 152.7,
+          center: [10.64, 6.89],
         }}
         className="block h-full min-h-0 w-full min-w-0 flex-1 max-h-none max-w-none"
         style={{
