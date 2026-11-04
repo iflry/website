@@ -134,8 +134,10 @@ export default function HeroMap({ members, locale }: HeroMapProps) {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col" onMouseMove={moveTooltip}>
       <ComposableMap
         projectionConfig={{
-          scale: 180,
-          center: [0, 20],
+          // Shifted east and slightly zoomed out so New Zealand (Wellington
+          // projects to x≈774 of 800) is not clipped at the right edge.
+          scale: 175,
+          center: [12, 20],
         }}
         className="block h-full min-h-0 w-full min-w-0 flex-1 max-h-none max-w-none"
         style={{
