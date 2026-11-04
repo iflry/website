@@ -6,7 +6,7 @@
  * Iraqi Kurdistan). Only fills fields that are still empty, so edits made in
  * the Studio survive a re-run. Use --force to overwrite everything.
  *
- * Usage (from website/):  set -a; source .env.local; set +a; node scripts/seed-map-locations.mjs [--dry-run] [--force]
+ * Usage (from website/):  set -a; source .env.local; set +a; node scripts/seed-map-locations.mjs [--dry-run] [--force] [--only=ID,ID]
  */
 import { createClient } from "@sanity/client";
 
@@ -98,41 +98,52 @@ const CAPITALS = {
   ZMB: ["Lusaka", -15.3875, 28.3228],
 };
 
-// Per-organisation overrides keyed by memberId
+// Per-organisation overrides keyed by memberId: [city, lat, lng, countryName?]
+// countryName, when given, is also written so the map tooltip shows it.
 const OVERRIDES = {
   "HRV-IDY": ["Pula", 44.8666, 13.8496], // Istrian Democratic Youth
+  "TZA-PYI": ["Zanzibar City", -6.1659, 39.2026, "Zanzibar"], // Pamoja Youth Initiative
+  "IRQ-SASA": ["Baghdad", 33.3152, 44.3661, "Iraq"], // Sasa Organization
+  "IRQ-VIO": ["Erbil", 36.1911, 44.0092, "Iraqi Kurdistan"], // Violet Organization
 };
 
 function pick(doc) {
   return OVERRIDES[doc.memberId] ?? CAPITALS[doc.country] ?? null;
 }
 
+// --only A,B,C restricts the run to those memberIds (combine with --force to overwrite).
+const onlyArg = process.argv.find((a) => a.startsWith("--only="));
+const only = onlyArg ? new Set(onlyArg.slice("--only=".length).split(",")) : null;
+
 async function main() {
   const docs = await client.fetch(
-    `*[_type == "memberOrganisation"]{_id, memberId, name, country, city, location}`,
+    `*[_type == "memberOrganisation"]{_id, memberId, name, country, countryName, city, location}`,
   );
   const tx = client.transaction();
   let planned = 0;
   const missing = [];
 
   for (const doc of docs) {
+    if (only && !only.has(doc.memberId)) continue;
     const entry = pick(doc);
     if (!entry) {
       missing.push(`${doc.country} ${doc.memberId} ${doc.name}`);
       continue;
     }
-    const [city, lat, lng] = entry;
+    const [city, lat, lng, countryName] = entry;
     const payload = { city, location: { _type: "geopoint", lat, lng } };
     const needsCity = force || !doc.city;
     const needsLocation = force || !doc.location;
-    if (!needsCity && !needsLocation) continue;
+    const needsCountryName = Boolean(countryName) && (force || doc.countryName !== countryName);
+    if (!needsCity && !needsLocation && !needsCountryName) continue;
 
     const set = {};
     if (needsCity) set.city = payload.city;
     if (needsLocation) set.location = payload.location;
+    if (needsCountryName) set.countryName = countryName;
     tx.patch(doc._id, (p) => p.set(set));
     planned++;
-    console.log(`${doc._id.startsWith("drafts.") ? "[draft] " : ""}${doc.memberId.padEnd(12)} → ${city}`);
+    console.log(`${doc._id.startsWith("drafts.") ? "[draft] " : ""}${doc.memberId.padEnd(12)} → ${city}${needsCountryName ? ` (${countryName})` : ""}`);
   }
 
   if (missing.length) {
