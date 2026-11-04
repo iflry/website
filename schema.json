@@ -5187,6 +5187,21 @@
         },
         "optional": true
       },
+      "city": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "location": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "geopoint"
+        },
+        "optional": true
+      },
       "membershipType": {
         "type": "objectAttribute",
         "value": {

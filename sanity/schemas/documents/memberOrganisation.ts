@@ -33,6 +33,19 @@ export default defineType({
       type: "string",
     }),
     defineField({
+      name: "city",
+      title: "Map City",
+      description:
+        "City shown on the homepage map, usually the capital (e.g. Rabat, Barcelona, Erbil).",
+      type: "string",
+    }),
+    defineField({
+      name: "location",
+      title: "Map Location",
+      description: "Coordinates of the map city. Used to place the dot on the homepage map.",
+      type: "geopoint",
+    }),
+    defineField({
       name: "membershipType",
       title: "Membership Type",
       type: "string",

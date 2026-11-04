@@ -10,6 +10,10 @@ export type Member = {
   type: MemberType;
   country?: string;
   countryName?: string;
+  /** City shown on the homepage map (usually the capital). */
+  city?: string;
+  /** Coordinates of `city`, used to place the map dot. */
+  location?: { lat: number; lng: number };
   primaryRegion?: string;
   secondaryRegion?: string;
   votes?: number;
@@ -34,6 +38,11 @@ export async function getAllMembers(): Promise<Member[]> {
     type: (m.membershipType?.toLowerCase() || "full") as MemberType,
     country: m.country || undefined,
     countryName: m.countryName || undefined,
+    city: m.city || undefined,
+    location:
+      typeof m.location?.lat === "number" && typeof m.location?.lng === "number"
+        ? { lat: m.location.lat, lng: m.location.lng }
+        : undefined,
     primaryRegion: m.primaryRegion || undefined,
     secondaryRegion: m.secondaryRegion || undefined,
     votes: m.votes ?? undefined,

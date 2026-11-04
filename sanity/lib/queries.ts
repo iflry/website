@@ -556,6 +556,8 @@ export const memberOrganisationsQuery = defineQuery(`
     memberId,
     country,
     countryName,
+    city,
+    location,
     membershipType,
     primaryRegion,
     secondaryRegion,

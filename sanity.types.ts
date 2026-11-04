@@ -786,6 +786,8 @@ export type MemberOrganisation = {
   memberId?: string;
   country?: string;
   countryName?: string;
+  city?: string;
+  location?: Geopoint;
   membershipType?: "full" | "associate" | "observer";
   primaryRegion?: "Western Europe" | "Eastern Europe" | "Africa" | "Asia-Pacific" | "Latin America" | "MENA" | "North America and Israel" | "Caucasus";
   secondaryRegion?: "Western Europe" | "Eastern Europe" | "Africa" | "Asia-Pacific" | "Latin America" | "MENA" | "North America and Israel" | "Caucasus";
@@ -1988,13 +1990,15 @@ export type TrainersQueryResult = Array<{
   } | null;
 }>;
 // Variable: memberOrganisationsQuery
-// Query: *[_type == "memberOrganisation"] | order(name asc) {    _id,    name,    memberId,    country,    countryName,    membershipType,    primaryRegion,    secondaryRegion,    votes,    "logo": logo.asset->url,    website,    wiki,    fb,    twitter,    ig  }
+// Query: *[_type == "memberOrganisation"] | order(name asc) {    _id,    name,    memberId,    country,    countryName,    city,    location,    membershipType,    primaryRegion,    secondaryRegion,    votes,    "logo": logo.asset->url,    website,    wiki,    fb,    twitter,    ig  }
 export type MemberOrganisationsQueryResult = Array<{
   _id: string;
   name: string | null;
   memberId: string | null;
   country: string | null;
   countryName: string | null;
+  city: string | null;
+  location: Geopoint | null;
   membershipType: "associate" | "full" | "observer" | null;
   primaryRegion: "Africa" | "Asia-Pacific" | "Caucasus" | "Eastern Europe" | "Latin America" | "MENA" | "North America and Israel" | "Western Europe" | null;
   secondaryRegion: "Africa" | "Asia-Pacific" | "Caucasus" | "Eastern Europe" | "Latin America" | "MENA" | "North America and Israel" | "Western Europe" | null;
@@ -2215,7 +2219,7 @@ declare module "@sanity/client" {
     "\n  *[_type == \"vacancy\" && language == $language] | order(deadline asc) {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    image,\n    location,\n    deadline\n  }\n": VacanciesQueryResult;
     "\n  *[_type == \"vacancy\" && slug.current == $slug && language == $language][0] {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    description,\n    image,\n    location,\n    applicationUrl,\n    deadline\n  }\n": VacancyQueryResult;
     "\n  *[_type == \"trainer\" && displayAsTrainer == true] {\n    _id,\n    email,\n    expertises,\n    languages,\n    \"person\": person->{\n      _id,\n      \"name\": coalesce(name, \"Untitled\"),\n      picture,\n      biography\n    }\n  }\n": TrainersQueryResult;
-    "\n  *[_type == \"memberOrganisation\"] | order(name asc) {\n    _id,\n    name,\n    memberId,\n    country,\n    countryName,\n    membershipType,\n    primaryRegion,\n    secondaryRegion,\n    votes,\n    \"logo\": logo.asset->url,\n    website,\n    wiki,\n    fb,\n    twitter,\n    ig\n  }\n": MemberOrganisationsQueryResult;
+    "\n  *[_type == \"memberOrganisation\"] | order(name asc) {\n    _id,\n    name,\n    memberId,\n    country,\n    countryName,\n    city,\n    location,\n    membershipType,\n    primaryRegion,\n    secondaryRegion,\n    votes,\n    \"logo\": logo.asset->url,\n    website,\n    wiki,\n    fb,\n    twitter,\n    ig\n  }\n": MemberOrganisationsQueryResult;
     "\n  *[_type == \"regionalNetwork\"] | order(name asc) {\n    _id,\n    name,\n    fullName,\n    memberId,\n    region,\n    \"logo\": logo.asset->url,\n    website,\n    wiki,\n    fb,\n    twitter,\n    ig\n  }\n": RegionalNetworksQueryResult;
     "\n  *[_type == \"knowledgeArticle\" && language == $language && defined(slug.current) && ($includePrivate || coalesce(private, false) != true)]\n  | order(order asc, title asc) {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    \"parentId\": parent._ref,\n    order,\n    \"private\": coalesce(private, false),\n    \"plain\": coalesce(pt::text(content), \"\")\n  }\n": KnowledgeArticlesByLanguageQueryResult;
     "\n  *[_type == \"knowledgeArticle\" && language == $language && defined(slug.current)]\n  | order(order asc, title asc) {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    \"parentId\": parent._ref,\n    order,\n    \"private\": coalesce(private, false)\n  }\n": KnowledgeArticlesByLanguageNavQueryResult;
