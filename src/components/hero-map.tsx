@@ -18,6 +18,8 @@ interface HeroMapProps {
 /** One dot on the map: all members that share the same city. */
 interface CityGroup {
   key: string;
+  /** Tooltip title: the member's country name (Catalonia, Senegal, …), falling back to the city. */
+  label: string;
   city: string;
   lat: number;
   lng: number;
@@ -61,6 +63,7 @@ function groupByCity(members: Member[]): CityGroup[] {
     } else {
       groups.set(key, {
         key,
+        label: member.countryName || member.city || member.country || "",
         city: member.city || member.countryName || member.country || "",
         lat,
         lng,
@@ -162,7 +165,7 @@ export default function HeroMap({ members, locale }: HeroMapProps) {
         {groups.map((group) => {
           const r = dotRadius(group.members.length);
           const isHovered = hoveredKey === group.key;
-          const label = `${group.city}: ${group.members.map((m) => m.name).join(", ")}`;
+          const label = `${group.label}: ${group.members.map((m) => m.name).join(", ")}`;
           return (
             <Marker
               key={group.key}
@@ -203,7 +206,7 @@ export default function HeroMap({ members, locale }: HeroMapProps) {
           className="pointer-events-none fixed z-50 max-w-xs rounded-lg border border-white/15 bg-gray-900/90 px-3 py-2 text-white shadow-lg backdrop-blur-sm"
           style={{ left: `${tooltip.x + 12}px`, top: `${tooltip.y + 12}px` }}
         >
-          <div className="text-sm font-semibold">{tooltip.group.city}</div>
+          <div className="text-sm font-semibold">{tooltip.group.label}</div>
           <ul className="mt-1 max-h-48 space-y-0.5 overflow-y-auto text-xs text-white/80">
             {tooltip.group.members.map((member) => (
               <li key={member.id}>{member.name}</li>
