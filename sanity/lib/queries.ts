@@ -72,7 +72,11 @@ export const settingsQuery = defineQuery(`
             slug,
             type
           },
-          customUrl
+          customUrl,
+          redirect-> {
+            path,
+            destination
+          }
         }
       },
       socialLinks[] {
@@ -667,5 +671,11 @@ export const knowledgeSearchQuery = defineQuery(`
     "title": coalesce(title, "Untitled"),
     "slug": slug.current,
     "plain": coalesce(pt::text(content), "")
+  }
+`)
+
+export const redirectByPathQuery = defineQuery(`
+  *[_type == "redirect" && path == $path][0] {
+    destination
   }
 `)

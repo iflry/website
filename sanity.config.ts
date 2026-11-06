@@ -34,6 +34,7 @@ import coreDocument from './sanity/schemas/documents/coreDocument';
 import donationItem from './sanity/schemas/documents/donationItem';
 import knowledgeArticle from './sanity/schemas/documents/knowledgeArticle';
 import bureauRegion from './sanity/schemas/documents/bureauRegion';
+import redirect from './sanity/schemas/documents/redirect';
 import navigationItem from './sanity/schemas/objects/navigationItem';
 import { EarthGlobeIcon } from '@sanity/icons';
 
@@ -46,7 +47,7 @@ const LANGUAGES = [
 
 const SINGLETON_SCHEMA_TYPES = [configuration]
 const LOCALIZED_SCHEMA_TYPES = [post, event, page, programmePage, vacancy, knowledgeArticle]
-const DEFAULT_SCHEMA_TYPES = [person, partner, programme, memberOrganisation, regionalNetwork, role, roleSection, position, trainer, coreDocument, donationItem, bureauRegion]
+const DEFAULT_SCHEMA_TYPES = [person, partner, programme, memberOrganisation, regionalNetwork, role, roleSection, position, trainer, coreDocument, donationItem, bureauRegion, redirect]
 const OBJECT_SCHEMA_TYPES = [navigationItem]
 
 const structure: StructureResolver = (S) => {

@@ -65,6 +65,9 @@ const resolveFooterLinkHref = (link: any): string => {
       return `/knowledge`;
     case "custom":
       return link.customUrl || `/`;
+    case "redirect":
+      // Send visitors straight to the destination; the short path is for sharing.
+      return link.redirect?.destination || link.redirect?.path || `/`;
     default:
       return `/`;
   }

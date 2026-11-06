@@ -294,7 +294,7 @@ export type Configuration = {
       title?: string;
       links?: Array<{
         title?: string;
-        linkType?: "page" | "events" | "posts" | "trainers" | "vacancies" | "custom" | "knowledge";
+        linkType?: "page" | "events" | "posts" | "trainers" | "vacancies" | "custom" | "knowledge" | "redirect";
         page?: {
           _ref: string;
           _type: "reference";
@@ -302,6 +302,12 @@ export type Configuration = {
           [internalGroqTypeReferenceTo]?: "page";
         };
         customUrl?: string;
+        redirect?: {
+          _ref: string;
+          _type: "reference";
+          _weak?: boolean;
+          [internalGroqTypeReferenceTo]?: "redirect";
+        };
         _type: "footerLink";
         _key: string;
       }>;
@@ -315,6 +321,17 @@ export type Configuration = {
       _key: string;
     }>;
   };
+};
+
+export type Redirect = {
+  _id: string;
+  _type: "redirect";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  path?: string;
+  destination?: string;
 };
 
 export type InternationalizedArrayStringValue = {
@@ -933,11 +950,11 @@ export type SanityAssetSourceData = {
   url?: string;
 };
 
-export type AllSanitySchemaTypes = NavigationItem | BureauRegion | DonationItem | CoreDocument | Trainer | Role | Position | RoleSection | RegionalNetwork | Partner | Configuration | InternationalizedArrayStringValue | InternationalizedArrayString | TranslationMetadata | InternationalizedArrayReferenceValue | KnowledgeArticle | Vacancy | ProgrammePage | Page | Event | Programme | Post | Person | MemberOrganisation | InternationalizedArrayReference | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
+export type AllSanitySchemaTypes = NavigationItem | BureauRegion | DonationItem | CoreDocument | Trainer | Role | Position | RoleSection | RegionalNetwork | Partner | Configuration | Redirect | InternationalizedArrayStringValue | InternationalizedArrayString | TranslationMetadata | InternationalizedArrayReferenceValue | KnowledgeArticle | Vacancy | ProgrammePage | Page | Event | Programme | Post | Person | MemberOrganisation | InternationalizedArrayReference | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: ./sanity/lib/queries.ts
 // Variable: settingsQuery
-// Query: *[_type == "configuration" && language == $language][0] {    ...,    navigation[] {      title,      linkType,      page-> {        slug,        type      },      coreDocument-> {        "title": coalesce(title, "Untitled"),        "fileUrl": coalesce(externalUrl, file.asset->url)      },      customUrl,      children[] {        title,        linkType,        page-> {          slug,          type        },        coreDocument-> {          "title": coalesce(title, "Untitled"),          "fileUrl": coalesce(externalUrl, file.asset->url)        },        customUrl,        children[] {          title,          linkType,          page-> {            slug,            type          },          coreDocument-> {            "title": coalesce(title, "Untitled"),            "fileUrl": coalesce(externalUrl, file.asset->url)          },          customUrl,          children[] {            title,            linkType,            page-> {              slug,              type            },            coreDocument-> {              "title": coalesce(title, "Untitled"),              "fileUrl": coalesce(externalUrl, file.asset->url)            },            customUrl          }        }      }    },    announcementBanner {      enabled,      text,      cta,      href    },    footer {      fineprint,      columns[] {        title,        links[] {          title,          linkType,          page-> {            slug,            type          },          customUrl        }      },      socialLinks[] {        platform,        url      }    }  }
+// Query: *[_type == "configuration" && language == $language][0] {    ...,    navigation[] {      title,      linkType,      page-> {        slug,        type      },      coreDocument-> {        "title": coalesce(title, "Untitled"),        "fileUrl": coalesce(externalUrl, file.asset->url)      },      customUrl,      children[] {        title,        linkType,        page-> {          slug,          type        },        coreDocument-> {          "title": coalesce(title, "Untitled"),          "fileUrl": coalesce(externalUrl, file.asset->url)        },        customUrl,        children[] {          title,          linkType,          page-> {            slug,            type          },          coreDocument-> {            "title": coalesce(title, "Untitled"),            "fileUrl": coalesce(externalUrl, file.asset->url)          },          customUrl,          children[] {            title,            linkType,            page-> {              slug,              type            },            coreDocument-> {              "title": coalesce(title, "Untitled"),              "fileUrl": coalesce(externalUrl, file.asset->url)            },            customUrl          }        }      }    },    announcementBanner {      enabled,      text,      cta,      href    },    footer {      fineprint,      columns[] {        title,        links[] {          title,          linkType,          page-> {            slug,            type          },          customUrl,          redirect-> {            path,            destination          }        }      },      socialLinks[] {        platform,        url      }    }  }
 export type SettingsQueryResult = {
   _id: string;
   _type: "configuration";
@@ -1029,12 +1046,16 @@ export type SettingsQueryResult = {
       title: string | null;
       links: Array<{
         title: string | null;
-        linkType: "custom" | "events" | "knowledge" | "page" | "posts" | "trainers" | "vacancies" | null;
+        linkType: "custom" | "events" | "knowledge" | "page" | "posts" | "redirect" | "trainers" | "vacancies" | null;
         page: {
           slug: Slug | null;
           type: "documents" | "members" | "other" | "partners" | "people" | "programmes" | "trainers" | "vacancies" | null;
         } | null;
         customUrl: string | null;
+        redirect: {
+          path: string | null;
+          destination: string | null;
+        } | null;
       }> | null;
     }> | null;
     socialLinks: Array<{
@@ -2115,6 +2136,11 @@ export type KnowledgeSearchQueryResult = Array<{
   slug: string | null;
   plain: string;
 }>;
+// Variable: redirectByPathQuery
+// Query: *[_type == "redirect" && path == $path][0] {    destination  }
+export type RedirectByPathQueryResult = {
+  destination: string | null;
+} | null;
 
 // Source: ./src/app/(content)/[locale]/events/[slug]/page.tsx
 // Variable: eventSlugs
@@ -2190,7 +2216,7 @@ export type VacancySlugsQueryResult = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    "\n  *[_type == \"configuration\" && language == $language][0] {\n    ...,\n    navigation[] {\n      title,\n      linkType,\n      page-> {\n        slug,\n        type\n      },\n      coreDocument-> {\n        \"title\": coalesce(title, \"Untitled\"),\n        \"fileUrl\": coalesce(externalUrl, file.asset->url)\n      },\n      customUrl,\n      children[] {\n        title,\n        linkType,\n        page-> {\n          slug,\n          type\n        },\n        coreDocument-> {\n          \"title\": coalesce(title, \"Untitled\"),\n          \"fileUrl\": coalesce(externalUrl, file.asset->url)\n        },\n        customUrl,\n        children[] {\n          title,\n          linkType,\n          page-> {\n            slug,\n            type\n          },\n          coreDocument-> {\n            \"title\": coalesce(title, \"Untitled\"),\n            \"fileUrl\": coalesce(externalUrl, file.asset->url)\n          },\n          customUrl,\n          children[] {\n            title,\n            linkType,\n            page-> {\n              slug,\n              type\n            },\n            coreDocument-> {\n              \"title\": coalesce(title, \"Untitled\"),\n              \"fileUrl\": coalesce(externalUrl, file.asset->url)\n            },\n            customUrl\n          }\n        }\n      }\n    },\n    announcementBanner {\n      enabled,\n      text,\n      cta,\n      href\n    },\n    footer {\n      fineprint,\n      columns[] {\n        title,\n        links[] {\n          title,\n          linkType,\n          page-> {\n            slug,\n            type\n          },\n          customUrl\n        }\n      },\n      socialLinks[] {\n        platform,\n        url\n      }\n    }\n  }\n": SettingsQueryResult;
+    "\n  *[_type == \"configuration\" && language == $language][0] {\n    ...,\n    navigation[] {\n      title,\n      linkType,\n      page-> {\n        slug,\n        type\n      },\n      coreDocument-> {\n        \"title\": coalesce(title, \"Untitled\"),\n        \"fileUrl\": coalesce(externalUrl, file.asset->url)\n      },\n      customUrl,\n      children[] {\n        title,\n        linkType,\n        page-> {\n          slug,\n          type\n        },\n        coreDocument-> {\n          \"title\": coalesce(title, \"Untitled\"),\n          \"fileUrl\": coalesce(externalUrl, file.asset->url)\n        },\n        customUrl,\n        children[] {\n          title,\n          linkType,\n          page-> {\n            slug,\n            type\n          },\n          coreDocument-> {\n            \"title\": coalesce(title, \"Untitled\"),\n            \"fileUrl\": coalesce(externalUrl, file.asset->url)\n          },\n          customUrl,\n          children[] {\n            title,\n            linkType,\n            page-> {\n              slug,\n              type\n            },\n            coreDocument-> {\n              \"title\": coalesce(title, \"Untitled\"),\n              \"fileUrl\": coalesce(externalUrl, file.asset->url)\n            },\n            customUrl\n          }\n        }\n      }\n    },\n    announcementBanner {\n      enabled,\n      text,\n      cta,\n      href\n    },\n    footer {\n      fineprint,\n      columns[] {\n        title,\n        links[] {\n          title,\n          linkType,\n          page-> {\n            slug,\n            type\n          },\n          customUrl,\n          redirect-> {\n            path,\n            destination\n          }\n        }\n      },\n      socialLinks[] {\n        platform,\n        url\n      }\n    }\n  }\n": SettingsQueryResult;
     "\n  *[_type == \"post\" && defined(slug.current) && language == $language] | order(date desc, _updatedAt desc) [0...$quantity] {\n    content,\n    \n  _id,\n  \"status\": select(_originalId in path(\"drafts.**\") => \"draft\", \"published\"),\n  \"title\": coalesce(title, \"Untitled\"),\n  \"slug\": slug.current,\n  type,\n  image,\n  \"date\": coalesce(date, _updatedAt),\n  \"author\": author->{\"name\": coalesce(name, \"Anonymous\"), picture},\n  \"attachments\": attachments[]{ \"title\": coalesce(title, \"Document\"), \"url\": asset->url },\n\n  }\n": FeaturedPostsQueryResult;
     "\n  *[_type == \"post\" && defined(slug.current) && language == $language && ($type == \"\" || type == $type)] | order(date desc, _updatedAt desc) [$offset...$limit] {\n    \n  _id,\n  \"status\": select(_originalId in path(\"drafts.**\") => \"draft\", \"published\"),\n  \"title\": coalesce(title, \"Untitled\"),\n  \"slug\": slug.current,\n  type,\n  image,\n  \"date\": coalesce(date, _updatedAt),\n  \"author\": author->{\"name\": coalesce(name, \"Anonymous\"), picture},\n  \"attachments\": attachments[]{ \"title\": coalesce(title, \"Document\"), \"url\": asset->url },\n\n  }\n": PostsQueryResult;
     "\n  count(*[_type == \"post\" && defined(slug.current) && language == $language && ($type == \"\" || type == $type)])\n": PostsCountQueryResult;
@@ -2227,6 +2253,7 @@ declare module "@sanity/client" {
     "\n  *[_type == \"knowledgeArticle\" && slug.current == $slug && language == $language][0] {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    \"private\": coalesce(private, false),\n    content,\n    order,\n    \"parentChain\": parent->{\n      \"title\": coalesce(title, \"Untitled\"),\n      \"slug\": slug.current,\n      \"parent\": parent->{\n        \"title\": coalesce(title, \"Untitled\"),\n        \"slug\": slug.current,\n        \"parent\": parent->{\n          \"title\": coalesce(title, \"Untitled\"),\n          \"slug\": slug.current,\n          \"parent\": parent->{\n            \"title\": coalesce(title, \"Untitled\"),\n            \"slug\": slug.current,\n            \"parent\": parent->{\n              \"title\": coalesce(title, \"Untitled\"),\n              \"slug\": slug.current\n            }\n          }\n        }\n      }\n    }\n  }\n": KnowledgeArticleBySlugQueryResult;
     "\n  *[_type == \"knowledgeArticle\" && language == $language && defined(slug.current) && parent._ref == $parentId && ($includePrivate || coalesce(private, false) != true)]\n  | order(order asc, title asc) {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    \"plain\": coalesce(pt::text(content), \"\")\n  }\n": KnowledgeArticleChildrenQueryResult;
     "\n  *[_type == \"knowledgeArticle\" && language == $language && defined(slug.current) && ($includePrivate || coalesce(private, false) != true) && (title match $terms || pt::text(content) match $terms)]\n  | order(order asc, title asc) {\n    _id,\n    \"title\": coalesce(title, \"Untitled\"),\n    \"slug\": slug.current,\n    \"plain\": coalesce(pt::text(content), \"\")\n  }\n": KnowledgeSearchQueryResult;
+    "\n  *[_type == \"redirect\" && path == $path][0] {\n    destination\n  }\n": RedirectByPathQueryResult;
     "*[_type == \"event\" && defined(slug.current)]{\"slug\": slug.current, language}": EventSlugsResult;
     "*[_type == \"page\" && defined(slug.current)]{\"slug\": slug.current}": PageSlugsResult;
     "*[_type == \"post\" && defined(slug.current)]{\"slug\": slug.current}": PostSlugsResult;

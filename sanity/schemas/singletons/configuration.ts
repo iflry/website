@@ -162,6 +162,7 @@ export default defineType({
                               { title: "Vacancies", value: "vacancies" },
                               { title: "Custom URL", value: "custom" },
                               { title: "Knowledge hub", value: "knowledge" },
+                              { title: "Redirect (short link)", value: "redirect" },
                             ],
                             layout: "radio",
                           },
@@ -179,6 +180,15 @@ export default defineType({
                           title: "Custom URL",
                           type: "url",
                           hidden: ({ parent }) => parent?.linkType !== "custom",
+                        }),
+                        defineField({
+                          name: "redirect",
+                          title: "Redirect",
+                          description:
+                            "The link opens the redirect's current destination, so updating the redirect updates the footer too.",
+                          type: "reference",
+                          to: [{ type: "redirect" }],
+                          hidden: ({ parent }) => parent?.linkType !== "redirect",
                         }),
                       ],
                     }),
