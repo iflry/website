@@ -32,8 +32,8 @@
     "clsx": "^2.1.1",
     "d3-geo": "^3.1.1",
     "lucide-react": "^0.513.0",
-    "next": "15.0.5",
-    "next-intl": "^4.1.0",
+    "next": "^15.5.29",
+    "next-intl": "^4.17.1",
     "next-sanity": "^9.7.0",
     "postcss": "^8.4.47",
     "react": "^18.3.1",
@@ -51,7 +51,7 @@
     "@types/geojson": "^7946.0.16",
     "@types/topojson-client": "^3.1.5",
     "eslint": "^9.13.0",
-    "eslint-config-next": "^15.0.0",
+    "eslint-config-next": "^15.5.29",
     "topojson-client": "^3.1.0",
     "tw-animate-css": "^1.3.4"
   }
