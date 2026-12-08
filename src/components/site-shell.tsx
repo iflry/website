@@ -2,7 +2,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import Image from "next/image";
 
 import { sanityFetch } from "@/sanity/lib/fetch";
-import { coreDocumentsQuery, settingsQuery } from "@/sanity/lib/queries";
+import { settingsQuery } from "@/sanity/lib/queries";
 import { Container } from "@/src/components/elements/container";
 import { FacebookIcon } from "@/src/components/icons/social/facebook-icon";
 import { InstagramIcon } from "@/src/components/icons/social/instagram-icon";
@@ -68,6 +68,8 @@ const resolveFooterLinkHref = (link: any): string => {
     case "redirect":
       // Send visitors straight to the destination; the short path is for sharing.
       return link.redirect?.destination || link.redirect?.path || `/`;
+    case "document":
+      return link.coreDocument?.fileUrl || `/documents`;
     default:
       return `/`;
   }
@@ -88,14 +90,11 @@ export async function SiteShell({
 }) {
   const t = await getTranslations();
 
-  const [settings, coreDocuments] = await Promise.all([
-    sanityFetch({
-      query: settingsQuery,
-      params: { language: locale },
-      stega: false,
-    }),
-    sanityFetch({ query: coreDocumentsQuery }),
-  ]);
+  const settings = await sanityFetch({
+    query: settingsQuery,
+    params: { language: locale },
+    stega: false,
+  });
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
@@ -134,29 +133,25 @@ export async function SiteShell({
           }
           links={
             <>
-              {settings?.footer?.columns?.map((column: any, index: number) => (
-                <FooterCategory key={index} title={column.title}>
-                  {column.links?.map((link: any, linkIndex: number) => (
-                    <FooterLink
-                      key={linkIndex}
-                      href={resolveFooterLinkHref(link)}
-                    >
-                      {link.title}
-                    </FooterLink>
-                  ))}
-                  {column.title === "Documents" &&
-                    coreDocuments?.map((doc: any) => (
-                      <FooterLink
-                        key={doc._id}
-                        href={doc.fileUrl || "/documents"}
-                        target={doc.fileUrl ? "_blank" : undefined}
-                        rel={doc.fileUrl ? "noopener noreferrer" : undefined}
-                      >
-                        {doc.title}
-                      </FooterLink>
-                    ))}
-                </FooterCategory>
-              ))}
+              {settings?.footer?.columns
+                ?.filter((column: any) => column.links?.length)
+                .map((column: any, index: number) => (
+                  <FooterCategory key={index} title={column.title}>
+                    {column.links.map((link: any, linkIndex: number) => {
+                      const isDocument = link.linkType === "document" && link.coreDocument?.fileUrl;
+                      return (
+                        <FooterLink
+                          key={linkIndex}
+                          href={resolveFooterLinkHref(link)}
+                          target={isDocument ? "_blank" : undefined}
+                          rel={isDocument ? "noopener noreferrer" : undefined}
+                        >
+                          {link.title}
+                        </FooterLink>
+                      );
+                    })}
+                  </FooterCategory>
+                ))}
             </>
           }
           fineprint={

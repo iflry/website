@@ -76,6 +76,9 @@ export const settingsQuery = defineQuery(`
           redirect-> {
             path,
             destination
+          },
+          coreDocument-> {
+            "fileUrl": coalesce(externalUrl, file.asset->url)
           }
         }
       },

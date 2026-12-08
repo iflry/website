@@ -20,7 +20,13 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
+          // Allow framing only by our own Studio (/studio) and Sanity-hosted
+          // Studio/dashboard, so Presentation mode can show the site; X-Frame-Options
+          // can't express an allowlist, and DENY breaks the Presentation iframe.
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self' https://*.sanity.io https://*.sanity.studio",
+          },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
