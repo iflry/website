@@ -252,7 +252,9 @@ export default async function GAEventPage({ params }: Props) {
                 </Subheading>
               </div>
               <div className="max-w-3xl">
-                {event.deadlines.map((deadline: any) => (
+                {[...event.deadlines]
+                  .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime())
+                  .map((deadline: any) => (
                   <div
                     key={deadline._key}
                     className="flex items-center justify-between border-b border-white/10 py-4 last:border-b-0"

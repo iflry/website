@@ -12,6 +12,7 @@ import {
   eventsQuery,
   partnersQuery,
   settingsQuery,
+  vacanciesQuery,
 } from "@/sanity/lib/queries";
 import { sanityFetch } from "@/sanity/lib/fetch";
 import { getAllMembers } from "@/src/lib/members";
@@ -29,6 +30,10 @@ import { JsonLd } from "@/src/components/json-ld";
 import { SITE_URL } from "@/src/lib/site-url";
 import { getEventUrl } from "@/src/lib/event-url";
 
+// The hiring and events sections filter by date at render time, so the page
+// must re-render even when no document changes trigger the revalidation webhook.
+export const revalidate = 86400;
+
 function getEventTypeLabel(type: string, t: (key: string) => string) {
   if (type === "ga" || type === "seminar" || type === "workshop") {
     return t(`eventType.${type}`);
@@ -45,6 +50,49 @@ function getEventTypeBadgeVariant(type: string): "default" | "secondary" | "outl
     default:
       return "outline";
   }
+}
+
+async function HiringSection({ vacancies, locale }: { vacancies: any[]; locale: string }) {
+  // Only vacancies with a future deadline, so the section retires itself.
+  const openVacancies = vacancies.filter((vacancy) => {
+    if (!vacancy.slug || !vacancy.deadline) return false;
+    return new Date(vacancy.deadline) >= new Date();
+  });
+
+  if (openVacancies.length === 0) return null;
+  const t = await getTranslations();
+
+  return (
+    <section className="pt-16">
+      <Container className="flex flex-col gap-6">
+        {openVacancies.map((vacancy) => (
+          <div
+            key={vacancy._id}
+            className="flex flex-col gap-6 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 p-8 sm:flex-row sm:items-center sm:justify-between md:p-10"
+          >
+            <div className="flex flex-col gap-3">
+              <Badge variant="secondary" className="w-fit">
+                {t("homepage.wereHiring")}
+              </Badge>
+              <h2 className="text-2xl font-bold text-white md:text-3xl">
+                {vacancy.title}
+              </h2>
+              <p className="text-white/70">
+                {t("homepage.applyBy")} <DateComponent dateString={vacancy.deadline} />
+                {vacancy.location ? ` · ${vacancy.location}` : ""}
+              </p>
+            </div>
+            <Link
+              href={`/${locale}/vacancies/${vacancy.slug}`}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-6 py-2.5 text-sm font-semibold text-white inset-ring-1 inset-ring-white/20 transition-colors hover:bg-white/25"
+            >
+              {t("homepage.applyNow")} <ArrowNarrowRightIcon />
+            </Link>
+          </div>
+        ))}
+      </Container>
+    </section>
+  );
 }
 
 async function NewsSection({ posts, locale }: { posts: any[]; locale: string }) {
@@ -268,7 +316,7 @@ export default async function Page({
   const t = await getTranslations();
 
   // Fetch all data in parallel
-  const [members, posts, events, partners, settings] = await Promise.all([
+  const [members, posts, events, partners, settings, vacancies] = await Promise.all([
     getAllMembers(),
     sanityFetch({
       query: featuredPostsQuery,
@@ -277,6 +325,7 @@ export default async function Page({
     sanityFetch({ query: eventsQuery, params: { language: locale } }),
     sanityFetch({ query: partnersQuery }),
     sanityFetch({ query: settingsQuery, params: { language: locale } }),
+    sanityFetch({ query: vacanciesQuery, params: { language: locale } }),
   ]);
 
   return (
@@ -339,6 +388,9 @@ export default async function Page({
           </div>
         </Wallpaper>
       </section>
+
+      {/* Hiring Section */}
+      <HiringSection vacancies={vacancies || []} locale={locale} />
 
       {/* News Section */}
       <NewsSection posts={posts || []} locale={locale} />

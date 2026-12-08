@@ -3,91 +3,40 @@ import { defineField, defineType } from "sanity";
 import personType from './person';
 import regionalNetworkType from './regionalNetwork';
 
-const roleType = [
-    { title: "Bureau Member", value: "bureau-member"},
-    { title: "Ombudsperson", value: "ombudsperson" },
-    { title: "Advisory Council", value: "advisory-council" },
-    { title: "Regional Representative", value: "regional-representative" },
-    { title: "Office", value: "office" },
-    { title: "Individual Member", value: "individual-member" },
-    { title: "Honorary Member", value: "honorary-member" },
-]
-
 export default defineType({
   name: "role",
   title: "Role",
   icon: SchemaIcon,
   type: "document",
+  fieldsets: [
+    {
+      name: 'bureau',
+      title: 'Bureau details',
+      description: 'Only shown for Bureau positions on the People page.',
+      options: { collapsible: true, collapsed: true },
+    },
+  ],
   fields: [
     defineField({
-        name: "type",
-        title: "Type",
-        type: "string",
-        options: {
-            list: roleType
-        },
-        initialValue: "bureau-member"
-    }),
-    defineField({
-        name: 'bureauRole',
-        title: 'Bureau Role',
-        type: 'string',
-        options: {
-            list: [
-                { title: "President", value: "president" },
-                { title: "Secretary General", value: "secretary-general" },
-                { title: "Treasurer", value: "treasurer" },
-                { title: "Vice-President", value: "vice-president" },
-            ],
-            layout: "radio",
-        },
-        initialValue: "president",
-        hidden: ({document}) => document?.type !== 'bureau-member'
-    }),
-    defineField({
-        name: 'officeRole',
-        title: 'Office Role',
-        type: 'string',
-        options: {
-            list: [
-                { title: "Executive Director", value: "executive-director" },
-                { title: "Intern", value: "intern" },
-                { title: "Project Manager", value: "project-manager" }
-            ],
-            layout: "radio",
-        },
-        initialValue: "intern",
-        hidden: ({document}) => document?.type !== 'office'
-    }),
-    defineField({
-        name: 'organization',
-        title: 'Organization',
+        name: 'position',
+        title: 'Position',
+        description: 'The section and title for this role. Manage the available options under "Positions" and "Role Sections".',
         type: 'reference',
-        to: [{ type: regionalNetworkType.name }],
-        hidden: ({document}) => document?.type !== 'regional-representative'
-    }),
-    defineField({
-        name: 'buddyRegions',
-        title: 'Bureau Buddy Regions',
-        description: 'Regions this Bureau member is the buddy for.',
-        type: 'array',
-        of: [{ type: 'reference', to: [{ type: 'bureauRegion' }] }],
-        hidden: ({document}) => document?.type !== 'bureau-member'
+        to: [{ type: 'position' }],
+        validation: (rule) => rule.required(),
     }),
     defineField({
         name: 'person',
         title: 'Person',
         description: 'Leave empty to mark this role as vacant.',
         type: 'reference',
-        to: [
-            {type: personType.name}
-        ],
+        to: [{ type: personType.name }],
     }),
     defineField({
         name: 'title',
-        title: 'Title',
+        title: 'Title override',
+        description: 'Optional. Overrides the position label for this specific person (e.g. a custom job title).',
         type: 'string',
-        hidden: ({document}) => document?.type === 'ombudsperson'
     }),
     defineField({
         name: "email",
@@ -105,32 +54,60 @@ export default defineType({
         name: "end",
         title: "End",
         type: "date",
-    })
+    }),
+    defineField({
+        name: 'organization',
+        title: 'Regional Network',
+        description: 'Only used for Regional Representatives.',
+        type: 'reference',
+        to: [{ type: regionalNetworkType.name }],
+    }),
+    defineField({
+        name: 'buddyRegions',
+        title: 'Bureau Buddy Regions',
+        description: 'Regions this Bureau member is the buddy for. Shown as tags on the People page.',
+        type: 'array',
+        of: [{ type: 'reference', to: [{ type: 'bureauRegion' }] }],
+        fieldset: 'bureau',
+    }),
+    defineField({
+        name: 'focus',
+        title: 'Focus',
+        description: 'Short focus/portfolio label shown at the top of the People page hover.',
+        type: 'string',
+        fieldset: 'bureau',
+    }),
+    defineField({
+        name: 'regionalResponsibility',
+        title: 'Regional Responsibility',
+        description: 'Free-text regional remit shown in the People page hover, e.g. "Africa (support)".',
+        type: 'string',
+        fieldset: 'bureau',
+    }),
+    defineField({
+        name: 'responsibilities',
+        title: 'Key Responsibilities',
+        description: 'Portfolio items revealed on hover/tap on the People page.',
+        type: 'array',
+        of: [{ type: 'string' }],
+        fieldset: 'bureau',
+    }),
   ],
   preview: {
     select: {
         name: 'person.name',
         picture: 'person.picture',
-        type: 'type',
-        bureauRole: 'bureauRole',
-        officeRole: 'officeRole',
+        positionTitle: 'position.title',
         title: 'title',
     },
-    prepare({ name, picture, type, bureauRole, officeRole, title }) {
-      let subtitle;
-      if (type === 'bureau-member' && bureauRole) {
-        subtitle = bureauRole;
-      } else if (type === 'office' && officeRole) {
-        subtitle = officeRole;
-      } else {
-        const roleTypeItem = roleType.find(item => item.value === type);
-        subtitle = roleTypeItem ? roleTypeItem.title : String(type);
-      }
-
+    prepare({ name, picture, positionTitle, title }) {
+      const en = Array.isArray(positionTitle)
+        ? (positionTitle as any[]).find((t) => t._key === 'en')?.value
+        : undefined;
       return {
         title: name || 'Vacant',
-        subtitle: title ? `${subtitle} (${title})` : subtitle,
-        media: picture
+        subtitle: title || en,
+        media: picture,
       };
     }
   }

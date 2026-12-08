@@ -10,8 +10,12 @@ import { Section } from "@/src/components/elements/section";
 import { Heading } from "@/src/components/elements/heading";
 import { Text } from "@/src/components/elements/text";
 
-// Helper function to get country name from country code
-function getCountryName(countryCode: string): string {
+// Resolve a display name for a country code. Prefers the name editors set on
+// the member organisations themselves (so non-state codes like KRI or BAS read
+// "Iraqi Kurdistan" / "Basque Country"), then the map topology, then the code.
+function getCountryName(countryCode: string, members: Member[] = []): string {
+  const fromMembers = members.find((m) => m.country === countryCode && m.countryName)?.countryName;
+  if (fromMembers) return fromMembers;
   try {
     const countriesPath = join(process.cwd(), 'public', 'countries.json');
     const countriesData = JSON.parse(readFileSync(countriesPath, 'utf-8'));
@@ -156,7 +160,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: countryCode } = await params;
-  const countryName = getCountryName(countryCode);
+  const countryName = getCountryName(countryCode, await getAllMembers());
   return {
     title: `Members from ${countryName}`,
     description: `IFLRY member organisations from ${countryName}.`,
@@ -177,7 +181,7 @@ export default async function CountryMembersPage({ params }: Props) {
     notFound();
   }
 
-  const countryName = getCountryName(countryCode);
+  const countryName = getCountryName(countryCode, countryMembers);
 
   return (
     <Main>

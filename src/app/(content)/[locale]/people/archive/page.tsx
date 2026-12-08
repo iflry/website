@@ -24,7 +24,7 @@ export default async function PeopleArchivePage({
   const currentDate = new Date().toISOString();
   const people = await sanityFetch({
     query: peopleArchiveQuery,
-    params: { currentDate },
+    params: { currentDate, language: locale },
   });
 
   return (
@@ -50,9 +50,8 @@ export default async function PeopleArchivePage({
                 name={person.name}
                 title={person.title}
                 email={person.email}
-                type={person.type}
-                bureauRole={person.bureauRole}
-                officeRole={person.officeRole}
+                sectionKey={person.sectionKey}
+                positionTitle={person.positionTitle}
               />
               <div className="flex flex-1 flex-col justify-center md:ml-4">
                 {person.organization && (
